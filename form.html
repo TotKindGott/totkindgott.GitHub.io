@@ -25,7 +25,7 @@
 <!-- out-of-flow DOM elements -->
 <progress id="progress_bar" value="0" max="100"></progress>
 <div id="notification"></div>
-<div id="messages" style="display: none"></div>    
+<div id="messages" class="main_focus" style="display: none"></div>    
     
     <header>  <!-- NAVIGATION -->
 <div id="topbar">
@@ -66,12 +66,6 @@ body {
     width: 100vw;
 }
 
-form {
-    width: 100%;
-    position: fixed;
-    top: 60px;
-}
-
 body.dark-mode div {
     background-color: black;
 }
@@ -80,7 +74,6 @@ div#model_form {
     display: grid;
     grid-template-columns: auto auto;
     grid-auto-columns: auto;
-    max-width: 80%;
     margin: auto;
     padding: 15px;
     box-shadow: 1px 1px 10px gray;
@@ -90,6 +83,7 @@ div#model_form {
 
 label,
 input {
+    margin: 5px 15px;
     margin-top: 5px;
     margin-bottom: 5px;
     font: bold 16px monospace;
@@ -153,9 +147,9 @@ body.dark-mode #apply_button {
 <div id="csv"></div>
 
 
-<form action="#" method="" class="form" id="model_form">
+<form action="#" method="" class="main_focus" id="model_form">
     
-<div id="model_form">
+<div id="model_form" class="main_focus">
     <label for="model">Model: </label>
     <input type="text" name="model" id="model" list="models" required />
     <datalist id="models"></datalist>

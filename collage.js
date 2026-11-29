@@ -194,11 +194,11 @@ function verticalSwipeActions(elementID, swipeUpAction, swipeDownAction, swipeTh
 //        var el = card.getElementsByClassName("details")[0];
     var el = document.getElementById("details_" + id);
 
-        if (el.style.display == "block") {
-            el.style.display = "none";
+        if (el.style.opacity == 1) {
+            el.style.opacity = 0;
             NOTE(`toggleDetails(): details_${id} closed`);
         } else {
-            el.style.display = "block";
+            el.style.opacity = 1;
             NOTE(`toggleDetails(): details_${id} opened`);
         };
     };
