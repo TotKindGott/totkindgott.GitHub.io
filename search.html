@@ -25,7 +25,7 @@
 <!-- out-of-flow DOM elements -->
 <progress id="progress_bar" value="0" max="100"></progress>
 <div id="notification"></div>
-<div id="messages" style="display: none"></div>
+<div id="messages" class="main_focus" style="display: none"></div>
 
 
     <script type="text/javascript">
@@ -90,7 +90,7 @@
 
 
     <div id="csv"></div>
-    <div id="carousel">
+    <div id="carousel" class="main_focus" style="border: none; box-shadow: none">
         <div id="card_view"></div>
         <div id="item_list"></div>
     </div>
@@ -98,7 +98,7 @@
     <input type="button" id="console_button" onclick="toggleMessages();" />
     <input type="button" id="help_button" value="" onclick="location.href='reference.html'" />
     
-    <footer id="page_footer">
+    <footer id="page_footer" class="fixed-position">
         <p>Last update: <a href="updates.html">2026-09-20</a></p>
         <hr />
             <a href="index.html">Home</a>
@@ -154,18 +154,14 @@ function parseCSV() {
 
 
 function search() {
-    NOTE("tracker.compare() state: " + tracker.compare());
+    let tracker_state = tracker.compare();
+    NOTE("tracker.compare() state: " + tracker_state);
     tracker.set();
-    //console.time("timer");
-    let start = performance.now();
-    openMessages();
-    
+    let start = performance.now();    
     LOG(">>> search() <span class='tag path'>search.html</span>");
             
     let query = document.getElementById("search_bar").value;
-    ////////// let filter = new SearchFilter();
     let filter = new Collection();
-    NOTE("SearchFilter initialized <span class='tag path'>model.js</span>");
     let match_count = 0;
     let count = 0;
     let SELECTORS = false;
@@ -175,23 +171,30 @@ function search() {
     let _series = seriesSelectorInput.value;
     let _source = sourceSelectorInput.value;
     let _condition = conditionSelectorInput.value;
-
+    let _cars;
+    
+    if (search_result.models.length && tracker_state) {
+        SUCCESS("narrowing down the result");
+        _cars = search_result;
+    } else {
+        _cars = cars;
+    }
+    
     if (!query) {
+        //if (!query || (query && tracker_state)) {
         WARN("search(): empty search string");
         SELECTORS = true;
         
         if (_tag) {
             LOG(`tag detected: <span class="selection">${_tag}</span>`);
-            //search_result = processResults(cars.tags[_tag]);
-            //cars.tags[_tag].forEach(car => {filter.add(car)});
             try {
-                cars.tags[_tag];
-            search_result.addModels(cars.tags[_tag]);
+                _cars.tags[_tag];
+            search_result.addModels(_cars.tags[_tag]);
             } catch (error) {
-                WARN(_tag, "is not a valid key");
-                Object.keys(cars.tags).forEach(tag => {
+                WARN(_tag, "is not a valid key in tags");
+                Object.keys(_cars.tags).forEach(tag => {
                     if (tag.toLowerCase().includes(_tag.toLowerCase())) {
-                        search_result.addModels(cars.tags[tag])
+                        search_result.addModels(_cars.tags[tag])
                     };
                 });
                 
@@ -200,37 +203,52 @@ function search() {
                     ERROR(error);
                 };
             };
-            //let sub_cars = new Collection();
-            //let cars_by_tag = cars.tags[_tag];
-            //cars_by_tag.forEach(m => sub_cars.add(m));
-            //search_result = cars.tags[_tag];
-            //display(search_result);
-            //count = search_result.length;
             count = search_result.models.length;
-            //search_result = filter;
         } else if (_year) {
             LOG(`year detected: <span class="selection">${_year}</span>`);
-            //search_result = processResults(cars.years[_year]);
-            search_result.addModels(cars.years[_year]);
+            try {
+                _cars.years[_year];
+                search_result.addModels(_cars.years[_year]);
+            } catch (error) {
+                WARN(_year, "is not a valid key in years");
+                Object.keys(_cars.years).forEach(year => {
+                    if (year.toLowerCase().includes(_year.toLowerCase())) {
+                        search_result.addModels(_cars.years[year]);
+                    };
+                });
+            };
             count = search_result.models.length;
         } else if (_series) {
             LOG(`series detected: <span class="selection">${_series}</span>`);
             try {
-                //search_result = processResults(cars.series[_series]);
-            search_result.addModels(cars.series[_series]);
+            search_result.addModels(_cars.series[_series]);
                 count = search_result.models.length;
             } catch (error) {
-                WARN("Error in search(): error getting value at index", _series);
-            }
+                WARN(_series, "is not a valid key in series");
+                Object.keys(_cars.series).forEach(series => {
+                    if (series.toLowerCase().includes(_series.toLowerCase())) {
+                        search_result.addModels(_cars.series[series]);
+                        };
+                    });
+                };
+                count = search_result.models.length;
         } else if (_source) {
             LOG(`source detected: <span class="selection">${_source}</span>`);
-            //search_result = processResults(cars.sources[_source]);
-            search_result.addModels(cars.sources[_source]);
+            try {
+            _cars.sources[_source];
+            search_result.addModels(_cars.sources[_source]);
+            } catch (error) {
+                WARN(_source, "is not a valid key in sources");
+                Object.keys(_cars.sources).forEach(source => {
+                if (source.toLowerCase().includes(_source.toLowerCase())) {
+                search_result.addModels(_cars.sources[source]);
+                    };
+                });
+            };
             count = search_result.models.length;
         } else if (_condition) {
             OPTION(`condition detected: <span class="selection">${_condition}</span>`);
-            //search_result = processResults(cars.conditions[_condition]);
-            search_result.addModels(cars.conditions[_condition]);
+            search_result.addModels(_cars.conditions[_condition]);
             count = search_result.models.length;
         } else {
             WARN("search(): empty selectors");
@@ -248,7 +266,7 @@ function search() {
     _source ? OPTION(`source detected: <span class="selection">${_source}</span>`) : void(0);
     _condition ? OPTION(`condition detected: <span class="selection">${_condition}</span>`) : void(0);
     
-    var text = cars.models;
+    var text = _cars.models;
     let prog = new ProgressTracker(text.length - 1);
 
     var lines = new Array();
@@ -300,7 +318,9 @@ function search() {
     }; // if block ends
     
     NOTE(`search() returned <span class="tag count">${count}</span> ${count == 1 ? "item" : "items"}`);
-    INLINE_BUTTON("Search Breakdown".toUpperCase(), "statsInConsole(search_result)");    
+    if (count) {
+        INLINE_BUTTON("Search Breakdown".toUpperCase(), "statsInConsole(search_result)");
+    };
     setActivationEvent();
     if (unique_items.size) {
         _uniques = [...unique_items];
@@ -318,7 +338,7 @@ function search() {
     //display(search_result);
     let end = performance.now();
     NOTE(`search() executed in <span class="tag time">${Number((end - start)/1000).toFixed(2)}s</span>`);
-    count > 0 ? SUCCESS(`search() run status: OK [ ${count} ${count == 1 ? "item" : "items"} ]`) & (CONSOLE_STATE == "" && hideMessages()) & showNotification(`${count} ${count == 1 ? "match found" : "matches found"}`) : ERROR('search() run status: error [ 0 matches ]') & openMessages() & showNotification("no matches found") & showError();
+    count > 0 ? SUCCESS(`search() run status: OK [ ${count} ${count == 1 ? "item" : "items"} ]`) & (CONSOLE_STATE == "" && hideMessages()) & showNotification(`${count} ${count == 1 ? "match found" : "matches found"}`) : ERROR('search() run status: error [ 0 matches ]') & showError();
     //INLINE_ACTION("print details of results", "print_detes(search_result)");
     /////search_result.length ? display(search_result) : void(0);
     search_result.models.length ? display(search_result.models) : void(0);
@@ -351,6 +371,8 @@ function match() {
 
     if (!search_result.models.length) {
         LOG(">>> match() redirecting to search()");
+        return search();
+    } else {
         return search();
     };
 
@@ -391,7 +413,7 @@ function match() {
     
     let end = performance.now();
     NOTE(`match() executed in <span class="tag time">${Number((end - start)/1000).toFixed(2)}s</span>`);
-    filter.models.length > 0 ? SUCCESS(`match() run status: OK [ ${filter.models.length} ${filter.models.length == 1 ? "item" : "items"} ]`) & (CONSOLE_STATE == "" && hideMessages()) : ERROR('match() run status: error [0 matches]') & openMessages();
+    filter.models.length > 0 ? SUCCESS(`match() run status: OK [ ${filter.models.length} ${filter.models.length == 1 ? "item" : "items"} ]`) & (CONSOLE_STATE == "" && hideMessages()) : ERROR('match() run status: error [0 matches]');
     
 }; // match() declaration ends
 
@@ -505,7 +527,8 @@ yearSelectorInput.addEventListener("change", match);
     let end = performance.now();
     NOTE(`initialSetup() executed in <span class="tag time">${Number((end - start)/1000).toFixed(2)}s</span>`);
     SUCCESS("initialSetup() run status: OK");
-    progbar.value = 100;
+    
+    INLINE_BUTTON("Collection Statistics".toUpperCase(), "statsInConsole(cars)");
     
 }; // initialSetup() declaration ends
 
@@ -534,9 +557,28 @@ function initializeCollection() {
     NOTE(`initializeCollection() executed in <span class="tag time">${Number((end - start)/1000).toFixed(2)}s</span>`);
     cars.test();
     
-    INLINE_ACTION("show details of Collection", "print_detes(cars)");
+    //INLINE_ACTION("show details of Collection", "print_detes(cars)");
+    checkDataSource();
 
 }; // initializeCollection() ends
+
+function checkDataSource() {
+    if (DATA_SOURCE == "local") {
+        INLINE_ACTION("set data source to remote".toUpperCase(), "toggleDataSource()");
+    } else {
+        INLINE_ACTION("set data source to local".toUpperCase(), "toggleDataSource()");
+    };
+};
+
+function toggleDataSource() {
+    if (DATA_SOURCE == "local") {
+        DATA_SOURCE = "remote";
+    } else {
+        DATA_SOURCE = "local";
+    };
+    NOTE("collection data source:", DATA_SOURCE);
+    initialSetup();
+};
 
 function print_detes(obj) {
 
@@ -604,22 +646,7 @@ function getUniqueNames(obj) {
     NOTE("unique names:", unique_names.length);
 };
 
-function testThis() {
-    //WARN("2002 models", cars.years["2002"].length)
-    //WARN("new on card models", cars.conditions["New on card"].length)
-    //WARN("models from Dima", cars.sources["Dima"].length)
     
-    //WARN("undefined models", Object.entries(cars.years[undefined]))
-    //splitInto(3, Object.keys(cars.years));
-    //splitInto(3, Object.keys(cars.years)).forEach(part => {WARN(">", part)});
-statsHTML();
-
-    //let stats_by_year = Object.keys(cars.years).map(year => [year, cars.years[year].length]);
-
-    //ERROR(Object.keys(stats_by_year))
-    //ERROR(stats_by_year);
-}
-
 function splitInto(columns, list) {
     let result = new Array();
     let chunk;
@@ -660,7 +687,6 @@ function reprCols(list, data, name, id) {
                 _line.push(`<td class="key">    </td> <td class="value">${data[_item].length}</td>`);
             } else {
                 _line.push(`<td class="key" onclick="this.classList.add('selected');          document.getElementById('${name.toLowerCase() + "s_input"}').value = '${_item}'; match(); statsInConsole(search_result)">${_item}</td> <td class="value">${data[_item].length}</td>`);
-
             };
         });
         _lines.push(`<tr>${_line.join("\t")}</tr>`);
@@ -704,8 +730,6 @@ function statsInConsole(obj) {
     
 } // statsInConsole() ends
 
-INLINE_BUTTON("Collection Statistics".toUpperCase(), "statsInConsole(cars)");
-
 function setFocusOn(id) {
     
     let _backoverlay = document.getElementById("backoverlay");
@@ -725,14 +749,21 @@ function setFocusOn(id) {
             LOG("element id:", id, "selected");
             _frontelement.className = "aboveall";
             _frontelement.style = "z-index: 999";
+            _frontelement.style.display = "block";
         } catch (error) {
             ERROR("error in setFocusOn():", error);
             LOG("no element selected for foreground");
         }
     }
+    navigator.clipboard.writeText(document.getElementById("csv").innerHTML)
 };
 
-document.getElementById("test_button").addEventListener("click", () => {setFocusOn("messages")});
+function testThis() {
+    document.body.classList.toggle("dev");
+};
+
+//document.getElementById("test_button").addEventListener("click", () => {setFocusOn("csv")});
+document.getElementById("test_button").addEventListener("click", () => {testThis()});
 
 </script>
     
@@ -747,8 +778,10 @@ document.getElementById("test_button").addEventListener("click", () => {setFocus
     }
 
     .aboveall {
-        position: inherit;
+        position: absolute;
+        top: 150px;
         z-index: 999;
+        text-overflow: wrap;
     }
     
     #backoverlay {
@@ -795,6 +828,25 @@ document.getElementById("test_button").addEventListener("click", () => {setFocus
         -webkit-text-fill-color: transparent;
     }
 
+    body.dev:not(.dark-mode) {
+        background: linear-gradient(45deg, rgba(159, 0, 197, 0.5), rgba(148, 0, 211, 0.5), rgba(102, 2, 60, 0.5),  rgba(82, 45, 128, 0.5), rgba(75, 0, 130, 0.5));
+         background: white;
+    }
+    
+    body.dark-mode.dev messages {
+        background-color: rgba(159, 0, 197, 0.35);
+    }
+    
+    body.dev #messages {
+        border: 1px solid white;
+        border-image: linear-gradient(to right, rgba(159, 0, 197), rgba(148, 0, 211), rgba(102, 2, 60),  rgba(82, 45, 128), rgba(75, 0, 130)) 1 1 1 1;
+        border-image: linear-gradient(to right, red, orange, yellow, green, blue) 1 1 1 1;
+        box-shadow: 0px 0px 2px 1px rgba(255,255,255,0.5) inset;
+    }
+    
+    test {
+        background-image: linear-gradient(to right, red, orange, yellow, green, blue)
+    }
 
 </style>
 

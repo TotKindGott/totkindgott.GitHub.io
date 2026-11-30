@@ -1,5 +1,5 @@
 const DEBUG = false;
-const DATA_SOURCE = "local" // remote or local
+let DATA_SOURCE = "remote" // remote or local
 let CONSOLE_STATE = ""; // open keeps console open
 
 const collection_url = 'https://totkindgott.github.io/collection.html';
@@ -119,6 +119,7 @@ function checkMode() {
     };
     try {
         if (localStorage.getItem("console") == "open") {
+        NOTE("console auto-dismiss: OFF");
             setTimeout(() => { // is not yet loaded
                 consoleKeepOpen();
             //NOTE("console auto-dismiss: OFF");
@@ -533,12 +534,20 @@ const getCSV = async () => {
     try {
         let start = performance.now();
         LOG(">>> getCSV() <span class='tag path'>scripts.js</span>");
-        const res = await fetch(csv_url);
+        const res = DATA_SOURCE == "remote" ? await fetch(csv_url) : await fetch("./collection.csv");
         if (res.status === 200) {
             const data = await res.text();
         document.getElementById("csv").innerHTML = data;
+        if (DATA_SOURCE == "remote") {
             SUCCESS(`fetch("${csv_url}") response status: ${res.status}`);
             NOTE(`fetched ${data.length.toLocaleString("en-US")} characters`);
+            } else {
+            // workaround for Textastic's header and <p> in local fetch()
+            const parser = new DOMParser();
+            let doc = parser.parseFromString(data, 'text/html');
+            document.getElementById("csv").innerHTML = doc.querySelector("p").innerText;
+            SUCCESS(`fetch("./collection.csv") response status: ${res.status}`);
+            }
             //OUTPUT(data.trim());
             let end = performance.now();
             NOTE(`getCSV() executed in <span class="tag time">${Number((end - start)/1000).toFixed(2)}s</span>`);
@@ -547,6 +556,7 @@ const getCSV = async () => {
         }; // if / else block ends
     } catch (error) {
         ERROR(`Error in getCSV(): ${error}`);
+        //INLINE_ACTION(`Retry fetching "${DATA_SOURCE} file`, getCSV, true);
     } finally {
         SUCCESS("getCSV() run status: OK");
     }; // try / catch block ends

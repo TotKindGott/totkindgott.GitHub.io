@@ -62,34 +62,22 @@
     
 <style>
 
-body {
-    width: 100vw;
-}
-
-body.dark-mode div {
-    background-color: black;
-}
-
 div#model_form {
     display: grid;
     grid-template-columns: auto auto;
     grid-auto-columns: auto;
-    margin: auto;
-    padding: 15px;
-    box-shadow: 1px 1px 10px gray;
     text-overflow: scroll;
-    border: 1px solid silver;
+background: transparent;
 }
 
-label,
-input {
-    margin: 5px 15px;
-    margin-top: 5px;
-    margin-bottom: 5px;
+div#model_form label,
+div#model_form input {
+    margin: 10px;
     font: bold 16px monospace;
     width: auto;
-    height: 20px;
+    height: auto;
     vertical-align: middle;
+    grid-gap: 10px;
 }
 
 label {
@@ -101,11 +89,11 @@ input.form_button {
 }
 
 div#form_buttons {
-    margin-top: 20px;
+    background: transparent;
     grid-column: span 2;
     display: grid;
     grid-template-columns: auto auto;
-    grid-gap: auto;
+    grid-gap: 20px;
 }
 
 #form_buttons input {
@@ -147,7 +135,7 @@ body.dark-mode #apply_button {
 <div id="csv"></div>
 
 
-<form action="#" method="" class="main_focus" id="model_form">
+<form action="#" method="" id="model_form">
     
 <div id="model_form" class="main_focus">
     <label for="model">Model: </label>
@@ -197,7 +185,7 @@ body.dark-mode #apply_button {
     <div id="form_buttons">        
         <input type="submit" value="APPLY" class="form_button" id="apply_button" />
         <input type="reset" value="RESET" class="form_button" id="reset_button" />
-        <input type="button" id="form_search" value="SEARCH WITH PARAMETERS" />
+        <!--input type="button" id="form_search" value="SEARCH WITH PARAMETERS" /-->
     </div>
 
 </div>
@@ -207,7 +195,7 @@ body.dark-mode #apply_button {
     <input type="button" id="console_button" onclick="toggleMessages();" />
     <input type="button" id="help_button" value="" onclick="location.href='reference.html'" />
     
-    <footer id="page_footer">
+    <footer id="page_footer" class="fixed-position">
         <p>Last update: <a href="updates.html">2026-09-20</a></p>
         <hr />
             <a href="index.html">Home</a>

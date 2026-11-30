@@ -50,12 +50,22 @@ class SearchTracker {
         if (this.search_query) {
             if (this.search_query !== current_state.search_query) {                
                 NOTE("!!! search query changed");
-                return false;
+                if (current_state.search_query.toLowerCase().includes(this.search_query.toLowerCase())) {
+                    return true;
+                } else {
+                    return false;
+                };
             };
         } else {
             if (current_state.search_query) {
                 NOTE("!!! search query changed");
-                return false;
+                if (search_result.models.length) {
+                    void(0);
+                } else {
+                    return false;
+                };
+            } else {
+            void(0);
             };
         }; // if search_query ends
         
@@ -129,7 +139,7 @@ class ProgressTracker {
                 this.next = "";
             };
             //setTimeout(() => {void(0)}, 100);
-            let progress_value = (100 / this.steps) * this.step;       
+            let progress_value = Math.round((100 / this.steps) * this.step);       
             
             let perc_len = 3;
             let step_len = parseInt(this.steps.toString().length);
@@ -390,6 +400,8 @@ class Model {
 
         var th_logo_path = this.images_directory + "/Logos/TH Logo Mini.PNG";
         var sth_logo_path = this.images_directory + "/Logos/STH Logo.PNG";
+        var custom_logo_path = this.images_directory + "/Logos/Wheel Logo.PNG";
+        var rlc_logo_path = this.images_directory + "/Logos/RLC Logo.PNG";
         
         if (this.tag == "$TH") {
         // template literal
@@ -403,6 +415,18 @@ class Model {
     <div class="wrapper" id="photo_${this.id}">
         <a><img class="photo_full" loading="lazy" src="${this.images_directory}/${this.image}" alt="${this.image}" /></a><img class="logo" src="${th_logo_path}" alt="TH" />
     </div>\n`;
+            } else if (this.tag == "Custom") {
+        // template literal
+                return `
+    <div class="wrapper" id="photo_${this.id}">
+        <a><img class="photo_full" loading="lazy" src="${this.images_directory}/${this.image}" alt="${this.image}" /></a><img class="logo" src="${custom_logo_path}" alt="Custom" />
+    </div>\n`;
+            } else if (this.tag == "RLC") {
+        // template literal
+                return `
+    <div class="wrapper" id="photo_${this.id}">
+        <a><img class="photo_full" loading="lazy" src="${this.images_directory}/${this.image}" alt="${this.image}" /></a><img class="logo" src="${rlc_logo_path}" alt="RLC" />
+    </div>\n`; 
         } else {
         // template literal
             return `\n

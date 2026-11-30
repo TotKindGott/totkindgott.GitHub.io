@@ -33,12 +33,6 @@ div.item_card:has(div.gone) {
     bottom: 10px;
 }
 
-#page_footer {
-    position: fixed;
-    bottom: 0;
-    left: 12.5%;
-}
-
 div.gone img.photo_full,
 img.gone, img.gone.color {
     filter: grayscale(0.75);
@@ -58,34 +52,47 @@ body.dark-mode div#carousel div#item_list.shown {
     background-color: rgba(0,0,0,0.85);
 }
 
+@keyframes fade {
+    0% {opacity: 0};
+    100% {opacity: 1}
+} 
+
 .details {
-    display: none;
-    width: 94vw;
+    display: block;
+    width: 96%;
     height: auto;
-    background: rgba(0,0,0,0.75);
+    background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(5px);
     margin: 0px auto;
     white-space: wrap;
-    padding: 7vw 2vw 12vw;
+    padding: 5vw 2% 10vw;
     vertical-align: middle;
-    animation-name: ease;
+    animation-name: fade;
+    animation-duration: 0.25s;
     animation-direction: normal;
     transition-property: all;
-    transition-duration: 1s;
+    transition-duration: 0.25s;
     transition-timing-function: ease-out;
     position: relative;
     top: -98vw;
     left: 0;
     z-index: 1;
+    opacity: 0;
 }
 
 .details td:not(.grayed) {
     color: white;
 }
 
+.details td.grayed,
+body.dark-mode .details td.grayed {
+    color: rgba(255,255,255,0.5);
+}
+
 @media only screen and (orientation: portrait) {
     
     #carousel {
-        width: 98vw;
+        width: 100vw;
         height: 130vw;
         margin: auto;
         position: fixed;
@@ -94,7 +101,7 @@ body.dark-mode div#carousel div#item_list.shown {
     }
     
     #card_view {
-        width: 98vw;
+        width: 100%;
         height: 108vw;
         margin: auto;
         display: flex;
@@ -105,16 +112,16 @@ body.dark-mode div#carousel div#item_list.shown {
     }
     
     div.item_card {
-        width: 98vw;
+        width: 100%;
         height: 108vw;
-        margin: auto;
+        /*margin: min(1vw, 1vh);*/
         scroll-snap-align: center;
         scroll-margin: 0;
         flex: 0 0 auto;
     }
     
     div.item_name {
-        width: 98vw;
+        width: 100%;
         height: 10vw;
         margin: auto;
     }
@@ -137,7 +144,7 @@ body.dark-mode div#carousel div#item_list.shown {
     }
     
     div.item_photo {
-        width: 98vw;
+        width: 100%;
         height: 98vw;
         margin: auto;
         background-color: transparent;
