@@ -155,13 +155,13 @@ function parseCSV() {
 
 function search() {
     let tracker_state = tracker.compare();
-    NOTE("tracker.compare() state: " + tracker_state);
+    NOTE("tracker.compare() state: <span class='" + tracker_state + "'>" + tracker_state + "</span>");
     tracker.set();
     let start = performance.now();    
     LOG(">>> search() <span class='tag path'>search.html</span>");
             
     let query = document.getElementById("search_bar").value;
-    let filter = new Collection();
+    let filter = new Collection("search");
     let match_count = 0;
     let count = 0;
     let SELECTORS = false;
@@ -173,14 +173,27 @@ function search() {
     let _condition = conditionSelectorInput.value;
     let _cars;
     
-    if (search_result.models.length && tracker_state) {
+    if (!_tag && !_year && !_series && !_source && !_condition) {
+        SELECTORS = false;
+    } else {
+        SELECTORS = true;
+    }
+    
+    if (search_result.models.length && tracker_state && SELECTORS) {
         SUCCESS("narrowing down the result");
         _cars = search_result;
     } else {
         _cars = cars;
-    }
+    };
     
-    if (!query) {
+    if (Object.keys(cars.makes).includes(query) && !SELECTORS) {
+        NOTE(query, "matched to make - skipping search");
+        filter.addModels(_cars.makes[query]);
+        search_result = filter;
+        //_cars = filter;
+            count = search_result.models.length;
+//    } else if (!query) {
+    } else if (tracker_state) {
         //if (!query || (query && tracker_state)) {
         WARN("search(): empty search string");
         SELECTORS = true;
@@ -189,12 +202,14 @@ function search() {
             LOG(`tag detected: <span class="selection">${_tag}</span>`);
             try {
                 _cars.tags[_tag];
-            search_result.addModels(_cars.tags[_tag]);
+            filter.addModels(_cars.tags[_tag]);
+                search_result = filter;
             } catch (error) {
                 WARN(_tag, "is not a valid key in tags");
                 Object.keys(_cars.tags).forEach(tag => {
                     if (tag.toLowerCase().includes(_tag.toLowerCase())) {
-                        search_result.addModels(_cars.tags[tag])
+                        filter.addModels(_cars.tags[tag]);
+                       search_result = filter;
                     };
                 });
                 
@@ -208,12 +223,14 @@ function search() {
             LOG(`year detected: <span class="selection">${_year}</span>`);
             try {
                 _cars.years[_year];
-                search_result.addModels(_cars.years[_year]);
+                filter.addModels(_cars.years[_year]);
+                    search_result = filter;
             } catch (error) {
                 WARN(_year, "is not a valid key in years");
                 Object.keys(_cars.years).forEach(year => {
                     if (year.toLowerCase().includes(_year.toLowerCase())) {
-                        search_result.addModels(_cars.years[year]);
+                        filter.addModels(_cars.years[year]);
+                        search_result = filter;
                     };
                 });
             };
@@ -221,34 +238,50 @@ function search() {
         } else if (_series) {
             LOG(`series detected: <span class="selection">${_series}</span>`);
             try {
-            search_result.addModels(_cars.series[_series]);
+            filter.addModels(_cars.series[_series]);
+                search_result = filter;
                 count = search_result.models.length;
             } catch (error) {
                 WARN(_series, "is not a valid key in series");
                 Object.keys(_cars.series).forEach(series => {
                     if (series.toLowerCase().includes(_series.toLowerCase())) {
-                        search_result.addModels(_cars.series[series]);
-                        };
+                        filter.addModels(_cars.series[series]);
+                            search_result = filter;                 };
                     });
                 };
                 count = search_result.models.length;
         } else if (_source) {
             LOG(`source detected: <span class="selection">${_source}</span>`);
             try {
-            _cars.sources[_source];
-            search_result.addModels(_cars.sources[_source]);
+                _cars.sources[_source];
+            filter.addModels(_cars.sources[_source]);
+                search_result = filter;
             } catch (error) {
                 WARN(_source, "is not a valid key in sources");
                 Object.keys(_cars.sources).forEach(source => {
                 if (source.toLowerCase().includes(_source.toLowerCase())) {
-                search_result.addModels(_cars.sources[source]);
+                filter.addModels(_cars.sources[source]);
+                    search_result = filter;
                     };
                 });
             };
             count = search_result.models.length;
         } else if (_condition) {
+                ERROR("WTF")
             OPTION(`condition detected: <span class="selection">${_condition}</span>`);
-            search_result.addModels(_cars.conditions[_condition]);
+            try {
+                _cars.conditions[_condition];
+                filter.addModels(_cars.conditions[_condition]);
+                    search_result = filter;
+            } catch (error) {
+                WARN(_condition, "is not a valid key in conditions");
+                Object.keys(_cars.conditions).forEach(condition => {
+                if (condition.toLowerCase().includes(_condition.toLowerCase())) {
+                filter.addModels(_cars.conditions[condition]);
+                    search_result = filter;
+                    };
+                });
+                }
             count = search_result.models.length;
         } else {
             WARN("search(): empty selectors");
@@ -537,7 +570,7 @@ yearSelectorInput.addEventListener("change", match);
 function initializeCollection() {
     let start = performance.now();
     LOG(">>> initializing Collection() <span class='tag path'>search.html</span>");
-    cars = new Collection();
+    cars = new Collection("main");
     let csv = document.getElementById("csv").innerHTML;
     let lines = csv.split("\n");
     let headers = lines.shift();
@@ -722,6 +755,16 @@ function statsInConsole(obj) {
     reprCols(splitInto(2, Object.keys(obj.conditions).sort()), obj.conditions, "Condition", "stats_by_condition");
     
     reprCols(splitInto(2, Object.keys(obj.sources).sort()), obj.sources, "Source", "stats_by_source");
+    
+    // search_result.getUniqueNames();
+    // INLINE_ACTION("items with unique names: " + search_result.unique_names.length, `TITLE('Items with unique names'); search_result.unique_names.forEach(m => {
+    //             HIGHLIGHT(m)
+    //         });`
+    //     );
+    // INLINE_ACTION("this items with missing photos: " + results_missing_photo.length, `TITLE('Items with missing photos'); results_missing_photo.forEach(photo => {
+    //             CLIP(photo);
+    //         });`
+    //     );
 
     let end = performance.now();
     NOTE(`\nstatsInConsole() executed in <span class="tag time">${Number((end - start)/1000).toFixed(2)}s</span>`);

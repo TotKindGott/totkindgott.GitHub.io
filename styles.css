@@ -54,6 +54,7 @@ table {
 html {
     height: 100dvh;
     max-width: 900px;
+    overflow-y: scroll;
 }
 
 body {
@@ -61,19 +62,12 @@ body {
     transition-duration: 0.5s;*/
 	background-color: #f7f7f7; 
     /*height: 844;*/
-	padding-left: 10px; 
-	padding-right: 10px; 
-	padding-bottom: 0px;
-	padding-top: 20px;
 	font-family: monospace; 
 	font-size: 18px; 
 	color: #000000; 
 	-webkit-text-size-adjust: none;
-    height: 100vh;
-    width: 100vw;
-    position: fixed;
-    top: 0;
-    left: 0;
+    height: auto;
+    width: auto;
 }
 
 .dark-mode {
@@ -894,7 +888,14 @@ body.dark-mode table.stats td.key,
 }
 
 #messages > table.stats {
-    margin-top: 0px;
+    width: 95%;
+    margin: auto;
+}
+
+#messages > table.stats tr.subheader > td {
+    background: white;
+    box-shadow: 0px 3px 5px #333 inset;
+    padding: 5px 0px 3px;
 }
 
 table.stats td.value {

@@ -172,10 +172,11 @@ class ProgressTracker {
 
 class Collection {
     
-    constructor() {
+    constructor(name = "base") {
         // !TODO: add sorting methods and toggles in setting to switch between sorted and default views
         // !TODO: separate model names into own category
-        LOG(">>> Collection.constructor() <span class='tag path'>model.js</span>");
+        this.name = name;
+        LOG(">>> Collection.constructor(<span class='highlight'>" + this.name + "</span>) <span class='tag path'>model.js</span>");
         this.models = new Array();
         this.years = new Array();
         this.series = new Array();
@@ -191,6 +192,10 @@ class Collection {
         this.names = new Array();
         this.unique_names = new Array();
         this.missing_photos = new Array;
+        this.makes = new Array();
+        this.makes["Honda"] = new Array();
+        this.makes["Toyota"] = new Array();
+        this.makes["Nissan"] = new Array();
     };
     
     add(text) { // from csv line
@@ -220,6 +225,33 @@ class Collection {
         this.sources[origin] ??= new Array();
         this.sources[origin].push(text);
         this.names.push(name);
+        
+        // custom searches here, and combined makes with their higher-end counterparts
+        
+        let _brands = [
+            {"Honda": ["Honda", "Acura"]},
+            {"Nissan": ["Nissan", "Datsun", "Infiniti"]},
+            {"Toyota": ["Toyota", "Lexus"]}
+        ];
+        
+        function checkForMake(arg) {
+            if (typeof arg == "string") {
+                WARN("String");
+                //this.makes[arg] ??= new Array();
+            } else if (typeof arg == "object") {
+                WARN("Array");
+            }
+        }; // checkForMake() ends
+        
+        if (text.toLowerCase().includes("honda") || text.toLowerCase().includes("acura")) {
+            this.makes["Honda"].push(text);
+        } else if (text.toLowerCase().includes("toyota") || text.toLowerCase().includes("lexus")) {
+            this.makes["Toyota"].push(text);
+        } else if (text.toLowerCase().includes("nissan") || text.toLowerCase().includes("datsun") || text.toLowerCase().includes("infiniti")) {
+            this.makes["Nissan"].push(text);
+        } else {
+            void(0);
+        }
     };
     
     addModels(models) { // add multiple
@@ -237,11 +269,12 @@ class Collection {
     };
     
     getUniqueNames() {
-        NOTE("parsing unique names");
+        NOTE("parsing unique names in Collection(" + this.name + ")");
         let _uniques = new Set();
         this.names.forEach(name => {
         _uniques.add(name);
         });
+        WARN("_uniques count:", _uniques.size)
         this.unique_names = Array.from(_uniques).sort();
         NOTE("unique names:", this.unique_names.length);
     };

@@ -170,6 +170,10 @@ body.dark-mode #apply_button {
     <input type="text" name="condition" id="condition" list="conditions" />
     <datalist id="conditions"></datalist>
 
+    <label for="variation">Variation: </label>
+    <input type="text" name="variation" id="variation" />
+    <datalist id="variations"></datalist>
+    
     <label for="quantity">Quantity: </label>
     <input type="number" inputmode="numeric" name="quantity" id="quantity" list="quantities" />
     <datalist id="quantities">
@@ -285,8 +289,9 @@ function handleFormAction(event) {
     const number = document.getElementById('number').value;
     const part = document.getElementById('part').value;
     const note = document.getElementById('note').value;
+    const variation = document.getElementById("variation").value;
 // const headers = [Collection,Year,Part,Model,Number,Stamp,Condition,Origin,URL,Tags,Quantity,Image,Note]
-    let csv_line = `${series_name},${year},${part.toString().replace(".", "/")},${model_name},${number.toString().replace(".", "/")},,${condition},${source},,${tag_name},${quantity},,${note}`;
+    let csv_line = `${series_name},${year},${part.toString().replace(".", "/")},${model_name},${number.toString().replace(".", "/")},,${condition},${source},,${tag_name},${quantity},${variation},${note}`;
     m = new Model(0, csv_line);
     NOTE("<hr />");
     CLIP(csv_line);
