@@ -805,6 +805,8 @@ function testThis() {
     document.body.classList.toggle("dev");
 };
 
+document.getElementById("search_bar").addEventListener("dblclick", (e) => {e.stopPropagation()})
+
 //document.getElementById("test_button").addEventListener("click", () => {setFocusOn("csv")});
 document.getElementById("test_button").addEventListener("click", () => {testThis()});
 
